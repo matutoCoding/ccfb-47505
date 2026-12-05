@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>冰壶滑行与刷冰仿真训练系统</title>
+  <style>
+    :root {
+      --bg: #0f1b26;
+      --panel: #16283a;
+      --panel2: #1d3449;
+      --line: #2b4d6d;
+      --fg: #e8f1f8;
+      --muted: #8fa9bf;
+      --accent: #35c4dc;
+      --accent2: #ff9f43;
+      --danger: #e15554;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      font-size: 14px;
+    }
+    header {
+      display: flex; align-items: center; gap: 16px;
+      padding: 10px 18px; background: var(--panel);
+      border-bottom: 1px solid #23405a;
+    }
+    header h1 { font-size: 17px; margin: 0; font-weight: 600; }
+    nav { display: flex; gap: 4px; margin-left: 12px; flex-wrap: wrap; }
+    nav button {
+      background: transparent; color: var(--muted); border: 1px solid transparent;
+      padding: 7px 14px; border-radius: 6px; cursor: pointer; font-size: 14px;
+    }
+    nav button:hover { color: var(--fg); }
+    nav button.active { background: var(--panel2); color: var(--accent); border-color: #2c4d6d; }
+    main { padding: 14px 18px; }
+    .page { display: none; }
+    .page.active { display: block; }
+    .layout { display: flex; gap: 14px; align-items: flex-start; }
+    .panel {
+      background: var(--panel); border: 1px solid #23405a; border-radius: 8px;
+      padding: 14px; min-width: 260px;
+    }
+    .panel h3 { margin: 0 0 10px; font-size: 14px; color: var(--accent); font-weight: 600; }
+    .panel h4 { margin: 14px 0 6px; font-size: 13px; color: var(--muted); font-weight: 600; }
+    .row { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
+    .row label { flex: 0 0 84px; color: var(--muted); }
+    .row output { flex: 0 0 64px; text-align: right; font-variant-numeric: tabular-nums; color: var(--accent); }
+    .row input[type="range"] { flex: 1; accent-color: var(--accent); }
+    .row select, .row input[type="text"], .row input[type="number"] {
+      flex: 1; background: var(--panel2); color: var(--fg); border: 1px solid #2c4d6d;
+      border-radius: 5px; padding: 6px 8px; font-size: 13px;
+    }
+    button.btn {
+      background: var(--accent); color: #06222b; border: none; border-radius: 6px;
+      padding: 8px 16px; font-size: 14px; cursor: pointer; font-weight: 600;
+    }
+    button.btn:hover { filter: brightness(1.1); }
+    button.btn:disabled { opacity: 0.45; cursor: default; }
+    button.btn.secondary { background: var(--panel2); color: var(--fg); border: 1px solid #2c4d6d; }
+    button.btn.warn { background: var(--accent2); }
+    button.btn.danger { background: var(--danger); color: #fff; }
+    .btnrow { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    #scene3d {
+      flex: 1; height: calc(100vh - 120px); min-height: 480px;
+      border-radius: 8px; overflow: hidden; border: 1px solid #23405a; position: relative;
+    }
+    #scene3d canvas { display: block; }
+    .hud {
+      position: absolute; top: 10px; left: 10px; background: rgba(10, 22, 33, 0.78);
+      padding: 8px 12px; border-radius: 6px; font-size: 13px; line-height: 1.7;
+      pointer-events: none; font-variant-numeric: tabular-nums;
+    }
+    .hud b { color: var(--accent); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 6px 8px; border-bottom: 1px solid #23405a; text-align: right; white-space: nowrap; }
+    th { color: var(--muted); font-weight: 600; position: sticky; top: 0; background: var(--panel); }
+    td.l, th.l { text-align: left; }
+    .tablewrap { max-height: 52vh; overflow: auto; border: 1px solid #23405a; border-radius: 6px; }
+    .cards { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+    .card {
+      background: var(--panel2); border: 1px solid #2c4d6d; border-radius: 8px;
+      padding: 10px 16px; min-width: 130px;
+    }
+    .card .v { font-size: 22px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+    .card .k { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .tag { display: inline-block; padding: 1px 7px; border-radius: 8px; font-size: 12px; }
+    .tag.manual { background: #1c4a5e; color: #7fe3f5; }
+    .tag.batch { background: #4a3a1c; color: #ffd27f; }
+    .ok { color: #6fdc8c; }
+    .bad { color: var(--danger); }
+    canvas.plot { background: #0c1722; border: 1px solid #23405a; border-radius: 8px; display: block; }
+    .legend { display: flex; gap: 18px; margin: 8px 0; font-size: 13px; color: var(--muted); }
+    .legend i { display: inline-block; width: 22px; height: 4px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+    .muted { color: var(--muted); }
+    .zonelist { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .zoneitem {
+      display: flex; align-items: center; gap: 8px; background: var(--panel2);
+      border: 1px solid #2c4d6d; border-radius: 6px; padding: 6px 10px; font-size: 13px;
+    }
+    .zoneitem input[type="range"] { flex: 1; accent-color: var(--accent2); }
+    .zoneitem button { background: none; border: none; color: var(--danger); cursor: pointer; font-size: 15px; }
+    #toast {
+      position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
+      background: #123043; border: 1px solid var(--accent); color: var(--fg);
+      padding: 9px 20px; border-radius: 8px; display: none; z-index: 99; font-size: 14px;
+    }
+    .profiles { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+    .profileitem {
+      display: flex; align-items: center; gap: 8px; background: var(--panel2);
+      border: 1px solid #2c4d6d; border-radius: 6px; padding: 7px 10px; font-size: 13px;
+    }
+    .profileitem span { flex: 1; }
+    .profileitem button { padding: 3px 10px; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🥌 冰壶滑行与刷冰仿真训练系统</h1>
+    <nav id="nav">
+      <button data-page="ice">冰场</button>
+      <button data-page="throw" class="active">投壶</button>
+      <button data-page="sweep">刷冰</button>
+      <button data-page="replay">轨迹回放</button>
+      <button data-page="records">训练记录</button>
+    </nav>
+  </header>
+  <main>
+    <section id="page-ice" class="page"></section>
+    <section id="page-throw" class="page active">
+      <div class="layout">
+        <div class="panel" id="throw-panel" style="width: 320px;"></div>
+        <div id="scene3d">
+          <div class="hud" id="hud"></div>
+        </div>
+      </div>
+    </section>
+    <section id="page-sweep" class="page"></section>
+    <section id="page-replay" class="page"></section>
+    <section id="page-records" class="page"></section>
+  </main>
+  <div id="toast"></div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
