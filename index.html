@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A5%8C%3C/text%3E%3C/svg%3E" />
+    <title>冰壶滑行与刷冰仿真训练系统</title>
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-logo">🥌</span>
+          <div class="brand-text">
+            <strong>冰壶滑行与刷冰仿真训练</strong>
+            <small>Curling Slide &amp; Sweep Trainer · TypeScript + three.js · IndexedDB</small>
+          </div>
+        </div>
+        <nav class="tabs" id="tabs" aria-label="功能页面">
+          <button type="button" class="tab" data-view="ice">❄️ 冰场</button>
+          <button type="button" class="tab active" data-view="delivery">🎯 投壶</button>
+          <button type="button" class="tab" data-view="sweep">🌀 刷冰</button>
+          <button type="button" class="tab" data-view="replay">🎞 轨迹回放</button>
+          <button type="button" class="tab" data-view="records">📊 训练记录</button>
+        </nav>
+        <div class="top-actions">
+          <button type="button" id="camera-toggle" class="btn btn-soft btn-sm">📹 比赛视角</button>
+          <span id="fps-badge" class="fps-badge">-- FPS</span>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <section class="stage-col">
+          <div id="stage-wrap">
+            <div id="stage"></div>
+
+            <div id="hud" class="hud" aria-live="off">
+              <div class="hud-title">实时遥测</div>
+              <div class="hud-grid">
+                <div class="hud-cell"><span>状态</span><b id="hud-phase">待命</b></div>
+                <div class="hud-cell"><span>速度</span><b id="hud-speed">0.00 m/s</b></div>
+                <div class="hud-cell"><span>已滑距离</span><b id="hud-dist">0.0 m</b></div>
+                <div class="hud-cell"><span>纵向 z</span><b id="hud-z">2.4 m</b></div>
+                <div class="hud-cell"><span>距营心</span><b id="hud-tee">38.4 m</b></div>
+                <div class="hud-cell"><span>横向弯出</span><b id="hud-curl">0.00 m</b></div>
+                <div class="hud-cell"><span>刷冰强度</span><b id="hud-sweep">0%</b></div>
+                <div class="hud-cell"><span>碰撞次数</span><b id="hud-coll">0</b></div>
+              </div>
+            </div>
+
+            <div id="legend" class="legend"></div>
+            <div class="stage-hint">左键拖拽旋转 · 滚轮缩放 · 右键平移 · 右上角切换比赛/俯视</div>
+          </div>
+        </section>
+
+        <aside id="panel" class="panel-col" aria-label="控制面板"></aside>
+      </main>
+    </div>
+
+    <div id="toast-wrap" class="toast-wrap"></div>
+
+    <div id="boot" class="boot">
+      <div class="boot-card">
+        <div class="spinner"></div>
+        <div class="boot-title">正在初始化冰场与自研物理引擎…</div>
+        <div class="boot-sub">首次启动自动生成 200 次测试投壶并写入 IndexedDB</div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
